@@ -1,0 +1,6 @@
+{
+  "name": "StudySprint — Smart Study Planner",
+  "description": "Personal study tracker that turns daily study logs into weekly goal progress, subject breakdowns, weakest-subject insights, and smart revision alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
