@@ -23,6 +23,7 @@ import { sortSessionsNewestFirst } from '../utils/studyAnalytics';
 interface SessionHistoryProps {
   sessions: StudySession[];
   currency?: string;
+  highlightSessionId?: string | null;
   onEdit: (session: StudySession) => void;
   onDelete: (id: string) => void;
   onAddFirst: () => void;
@@ -44,6 +45,7 @@ function escapeCsvCell(value: string | number | undefined): string {
 export const SessionHistory: React.FC<SessionHistoryProps> = ({
   sessions,
   currency = '₹',
+  highlightSessionId = null,
   onEdit,
   onDelete,
   onAddFirst,
@@ -522,10 +524,13 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({
                 {filteredSessions.map((session) => {
                   const isConfirming = confirmDeleteId === session.id;
                   const spent = session.moneySpent ?? 0;
+                  const isHighlighted = session.id === highlightSessionId;
                   return (
                     <tr
                       key={session.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-white/[0.025] transition-colors"
+                      className={`hover:bg-slate-50/70 dark:hover:bg-white/[0.025] transition-colors ${
+                        isHighlighted ? 'animate-data-enter animate-row-highlight' : ''
+                      }`}
                     >
                       <td className="py-3 pl-5 pr-4 whitespace-nowrap font-mono-tabular text-slate-700 dark:text-slate-300">
                         <div className="text-xs font-medium">
@@ -631,8 +636,14 @@ export const SessionHistory: React.FC<SessionHistoryProps> = ({
             {filteredSessions.map((session) => {
               const isConfirming = confirmDeleteId === session.id;
               const spent = session.moneySpent ?? 0;
+              const isHighlighted = session.id === highlightSessionId;
               return (
-                <div key={session.id} className="py-3.5 space-y-2">
+                <div
+                  key={session.id}
+                  className={`py-3.5 space-y-2 rounded-lg px-2 -mx-2 ${
+                    isHighlighted ? 'animate-data-enter animate-row-highlight' : ''
+                  }`}
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">

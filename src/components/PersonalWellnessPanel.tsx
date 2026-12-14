@@ -200,7 +200,8 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
               ·
             </span>
             <span
-              className={`text-xs font-semibold font-mono-tabular ${
+              key={targetsMetCount}
+              className={`text-xs font-semibold font-mono-tabular animate-value-bump ${
                 targetsMetCount === 3
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : targetsMetCount >= 1
@@ -261,7 +262,12 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                 Sleep Duration
               </p>
               <p className="text-2xl font-bold text-slate-900 dark:text-white font-mono-tabular">
-                {activeEntry.sleepHours}h{' '}
+                <span
+                  key={`${selectedDate}-sleep-${activeEntry.sleepHours}`}
+                  className="animate-value-bump"
+                >
+                  {activeEntry.sleepHours}h
+                </span>{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                   / {profile.sleepTargetHours}h
                 </span>
@@ -295,7 +301,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                   ),
                 })
               }
-              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 inline-flex items-center gap-1 shrink-0"
+              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 active:scale-95 transition-transform inline-flex items-center gap-1 shrink-0"
             >
               <Minus className="w-3 h-3" />
               0.5h
@@ -307,7 +313,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                   key={hrs}
                   type="button"
                   onClick={() => updateEntry({ sleepHours: hrs })}
-                  className={`min-h-[30px] px-2 rounded-md text-[11px] font-mono-tabular transition-colors shrink-0 ${
+                  className={`min-h-[30px] px-2 rounded-md text-[11px] font-mono-tabular transition-all active:scale-95 shrink-0 ${
                     activeEntry.sleepHours === hrs
                       ? 'text-white font-semibold'
                       : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
@@ -334,7 +340,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                   ),
                 })
               }
-              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 inline-flex items-center gap-1 shrink-0"
+              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 active:scale-95 transition-transform inline-flex items-center gap-1 shrink-0"
             >
               <Plus className="w-3 h-3" />
               0.5h
@@ -350,7 +356,12 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                 Water Intake
               </p>
               <p className="text-2xl font-bold text-slate-900 dark:text-white font-mono-tabular">
-                {activeEntry.waterGlasses}{' '}
+                <span
+                  key={`${selectedDate}-water-${activeEntry.waterGlasses}`}
+                  className="animate-value-bump"
+                >
+                  {activeEntry.waterGlasses}
+                </span>{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                   / {profile.waterTargetGlasses} glasses
                 </span>
@@ -379,7 +390,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                   waterGlasses: Math.max(0, activeEntry.waterGlasses - 1),
                 })
               }
-              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 inline-flex items-center gap-1 shrink-0"
+              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 active:scale-95 transition-transform inline-flex items-center gap-1 shrink-0"
             >
               <Minus className="w-3 h-3" />
               1
@@ -401,9 +412,9 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                             activeEntry.waterGlasses === idx + 1 ? idx : idx + 1,
                         })
                       }
-                      className={`w-3.5 h-5 rounded-b-sm border transition-all ${
+                      className={`w-3.5 h-5 rounded-b-sm border transition-all active:scale-90 ${
                         filled
-                          ? 'bg-cyan-500 border-cyan-400'
+                          ? 'bg-cyan-500 border-cyan-400 scale-y-105'
                           : 'bg-transparent border-slate-400/50 dark:border-slate-600 hover:border-cyan-400'
                       }`}
                     />
@@ -420,7 +431,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                   waterGlasses: Math.min(20, activeEntry.waterGlasses + 1),
                 })
               }
-              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 inline-flex items-center gap-1 shrink-0"
+              className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-medium text-slate-700 dark:text-slate-200 hover:opacity-85 active:scale-95 transition-transform inline-flex items-center gap-1 shrink-0"
             >
               <Plus className="w-3 h-3" />
               1 glass
@@ -436,7 +447,12 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                 Physical Activity
               </p>
               <p className="text-2xl font-bold text-slate-900 dark:text-white font-mono-tabular">
-                {activeEntry.physicalMinutes}m{' '}
+                <span
+                  key={`${selectedDate}-move-${activeEntry.physicalMinutes}`}
+                  className="animate-value-bump"
+                >
+                  {activeEntry.physicalMinutes}m
+                </span>{' '}
                 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                   / {profile.physicalTargetMinutes}m
                 </span>
@@ -486,7 +502,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                     physicalMinutes: Math.max(0, activeEntry.physicalMinutes - 10),
                   })
                 }
-                className="min-h-[34px] px-2 rounded-lg ss-surface-muted border text-xs font-mono-tabular text-slate-700 dark:text-slate-200 hover:opacity-85"
+                className="min-h-[34px] px-2 rounded-lg ss-surface-muted border text-xs font-mono-tabular text-slate-700 dark:text-slate-200 hover:opacity-85 active:scale-95 transition-transform"
               >
                 -10m
               </button>
@@ -500,7 +516,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                     ),
                   })
                 }
-                className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-semibold font-mono-tabular text-slate-800 dark:text-slate-100 hover:opacity-85"
+                className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-semibold font-mono-tabular text-slate-800 dark:text-slate-100 hover:opacity-85 active:scale-95 transition-transform"
               >
                 +15m
               </button>
@@ -514,7 +530,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
                     ),
                   })
                 }
-                className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-semibold font-mono-tabular text-slate-800 dark:text-slate-100 hover:opacity-85"
+                className="min-h-[34px] px-2.5 rounded-lg ss-surface-muted border text-xs font-semibold font-mono-tabular text-slate-800 dark:text-slate-100 hover:opacity-85 active:scale-95 transition-transform"
               >
                 +30m
               </button>
@@ -525,7 +541,7 @@ export const PersonalWellnessPanel: React.FC<PersonalWellnessPanelProps> = ({
 
       {/* Expandable 7-Day Wellness Matrix */}
       {showWeeklyView && (
-        <div className="border-t ss-divider p-5 space-y-3">
+        <div className="border-t ss-divider p-5 space-y-3 animate-data-enter">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Last 7 Days Check-In (click any day to inspect or update)

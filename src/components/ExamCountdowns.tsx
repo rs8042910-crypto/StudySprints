@@ -11,6 +11,7 @@ import {
 interface ExamCountdownsProps {
   exams: ExamCountdown[];
   subjects?: SubjectSummary[];
+  highlightExamId?: string | null;
   onAddExam: (exam: Omit<ExamCountdown, 'id'>) => void;
   onDeleteExam: (id: string) => void;
 }
@@ -18,6 +19,7 @@ interface ExamCountdownsProps {
 export const ExamCountdowns: React.FC<ExamCountdownsProps> = ({
   exams,
   subjects = [],
+  highlightExamId = null,
   onAddExam,
   onDeleteExam,
 }) => {
@@ -26,6 +28,7 @@ export const ExamCountdowns: React.FC<ExamCountdownsProps> = ({
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
 
   const todayISO = getTodayISO();
 
@@ -35,15 +38,18 @@ export const ExamCountdowns: React.FC<ExamCountdownsProps> = ({
     e.preventDefault();
     if (!subject.trim()) {
       setError('Enter the exam subject.');
+      setShakeKey((k) => k + 1);
       return;
     }
     if (!title.trim()) {
       setError('Enter the exam title.');
+      setShakeKey((k) => k + 1);
       return;
     }
     const dateErr = validateExamDate(date);
     if (dateErr) {
       setError(dateErr);
+      setShakeKey((k) => k + 1);
       return;
     }
     onAddExam({
@@ -89,9 +95,12 @@ export const ExamCountdowns: React.FC<ExamCountdownsProps> = ({
 
       {showForm && (
         <form
+          key={shakeKey}
           onSubmit={handleSubmit}
           noValidate
-          className="p-3.5 ss-surface-muted border rounded-xl space-y-3"
+          className={`p-3.5 ss-surface-muted border rounded-xl space-y-3 ${
+            shakeKey > 0 ? 'animate-shake' : 'animate-data-enter'
+          }`}
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
@@ -165,10 +174,14 @@ export const ExamCountdowns: React.FC<ExamCountdownsProps> = ({
                   ? 'Today'
                   : `${daysLeft}d left`;
 
+            const isHighlighted = highlightExamId === exam.id;
+
             return (
               <div
                 key={exam.id}
-                className="py-3 flex items-center justify-between gap-3"
+                className={`py-3 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 transition-colors ${
+                  isHighlighted ? 'animate-data-enter animate-row-highlight' : ''
+                }`}
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">

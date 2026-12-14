@@ -209,7 +209,7 @@ export const StudyCoachPanel: React.FC<StudyCoachPanelProps> = ({
             type="button"
             disabled={loading}
             onClick={() => askCoach(prompt)}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 ss-surface-muted border rounded-lg hover:opacity-85 disabled:opacity-50 transition-opacity text-left"
+            className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 ss-surface-muted border rounded-lg hover:opacity-85 active:scale-95 disabled:opacity-50 transition-all text-left"
           >
             {prompt}
           </button>
@@ -222,7 +222,7 @@ export const StudyCoachPanel: React.FC<StudyCoachPanelProps> = ({
           {messages.map((msg) => (
             <div
               key={msg.id}
-              className={`p-3.5 rounded-xl border text-sm leading-relaxed ${
+              className={`animate-data-enter p-3.5 rounded-xl border text-sm leading-relaxed ${
                 msg.role === 'user'
                   ? 'ss-surface-muted text-slate-900 dark:text-slate-100 ml-6 sm:ml-12'
                   : 'ss-card text-slate-800 dark:text-slate-200 mr-2 sm:mr-8'
@@ -251,7 +251,7 @@ export const StudyCoachPanel: React.FC<StudyCoachPanelProps> = ({
           type="submit"
           disabled={loading || !question.trim()}
           style={{ backgroundColor: 'var(--ss-accent)' }}
-          className="min-h-[44px] px-5 py-2 text-sm font-semibold text-white rounded-xl hover:opacity-90 disabled:opacity-50 transition-opacity inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-5 py-2 text-sm font-semibold text-white rounded-xl hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
         >
           {loading ? (
             <>
@@ -268,7 +268,7 @@ export const StudyCoachPanel: React.FC<StudyCoachPanelProps> = ({
       </form>
 
       {error && (
-        <div className="p-3.5 text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl">
+        <div className="animate-data-enter p-3.5 text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl">
           {error}
         </div>
       )}

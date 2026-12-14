@@ -28,6 +28,7 @@ interface DashboardChartsProps {
   bestStreakDays: number;
   dailyTargetMinutes: number;
   currency?: string;
+  goalUpdatePulse?: number;
   onUpdateGoal: (newGoalHours: number) => void;
   onUpdateDatedGoal: (goal: DatedStudyGoal) => void;
   onQuickLogSubject: (subject?: string) => void;
@@ -104,6 +105,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
   bestStreakDays,
   dailyTargetMinutes,
   currency = '₹',
+  goalUpdatePulse = 0,
   onUpdateGoal,
   onUpdateDatedGoal,
   onQuickLogSubject,
@@ -136,6 +138,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     String(stats.weeklyGoalHours),
   );
   const [goalError, setGoalError] = useState('');
+  const [goalShakeKey, setGoalShakeKey] = useState(0);
 
   const openEditor = () => {
     setTitleDraft(dg.goal.title);
@@ -145,6 +148,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     setDeadlineDraft(dg.goal.deadlineDate);
     setWeeklyGoalDraft(String(stats.weeklyGoalHours));
     setGoalError('');
+    setGoalShakeKey(0);
     onToggleGoalEditor(true);
   };
 
@@ -172,24 +176,29 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     const cleanTitle = titleDraft.trim();
     if (!cleanTitle) {
       setGoalError('Enter a clear goal title.');
+      setGoalShakeKey((k) => k + 1);
       return;
     }
     const targetNum = Number(targetHoursDraft.trim());
     if (!Number.isFinite(targetNum) || targetNum < 1 || targetNum > 500) {
       setGoalError('Dated target hours must be between 1 and 500.');
+      setGoalShakeKey((k) => k + 1);
       return;
     }
     const weeklyNum = Number(weeklyGoalDraft.trim());
     if (!Number.isFinite(weeklyNum) || weeklyNum < 0.5 || weeklyNum > 168) {
       setGoalError('Weekly target hours must be between 0.5 and 168.');
+      setGoalShakeKey((k) => k + 1);
       return;
     }
     if (!parseISODate(startDateDraft) || !parseISODate(deadlineDraft)) {
       setGoalError('Enter valid start and deadline dates (YYYY-MM-DD).');
+      setGoalShakeKey((k) => k + 1);
       return;
     }
     if (deadlineDraft < startDateDraft) {
       setGoalError('Deadline date must be on or after the start date.');
+      setGoalShakeKey((k) => k + 1);
       return;
     }
 
@@ -519,7 +528,9 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
 
           <div className="flex items-end justify-between gap-3">
             <p className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white font-mono-tabular leading-none tracking-tight">
-              {stats.last7Hours.toFixed(1)}h
+              <span key={stats.last7Hours} className="animate-value-bump">
+                {stats.last7Hours.toFixed(1)}h
+              </span>
             </p>
             <svg
               width={sparkW}
@@ -592,9 +603,17 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
 
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white font-mono-tabular leading-none tracking-tight">
-              {dg.progressPercent}%
+              <span
+                key={`${dg.progressPercent}-${goalUpdatePulse}`}
+                className="animate-value-bump"
+              >
+                {dg.progressPercent}%
+              </span>
             </p>
-            <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
+            <span
+              key={`${dg.loggedHours}-${dg.goal.targetHours}-${goalUpdatePulse}`}
+              className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400 animate-value-bump"
+            >
               {dg.loggedHours.toFixed(1)} / {dg.goal.targetHours}h
             </span>
           </div>
@@ -697,7 +716,9 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
 
           <div className="flex items-end justify-between gap-2">
             <p className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white font-mono-tabular leading-none tracking-tight">
-              {stats.streakDays} {stats.streakDays === 1 ? 'day' : 'days'}
+              <span key={stats.streakDays} className="animate-value-bump">
+                {stats.streakDays} {stats.streakDays === 1 ? 'day' : 'days'}
+              </span>
             </p>
             <div
               className="flex items-center gap-1"
@@ -786,8 +807,11 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         {/* Inline Goal & Deadline Editor */}
         {goalEditorOpen && (
           <form
+            key={goalShakeKey}
             onSubmit={handleSaveGoals}
-            className="pt-4 border-t ss-divider space-y-4"
+            className={`pt-4 border-t ss-divider space-y-4 ${
+              goalShakeKey > 0 ? 'animate-shake' : 'animate-data-enter'
+            }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -960,7 +984,12 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
               Logged / Target
             </p>
             <p className="text-sm font-bold text-slate-900 dark:text-white font-mono-tabular mt-0.5">
-              {dg.loggedHours.toFixed(1)} / {dg.goal.targetHours} hrs
+              <span
+                key={`${dg.loggedHours}-${dg.goal.targetHours}-${goalUpdatePulse}`}
+                className="animate-value-bump"
+              >
+                {dg.loggedHours.toFixed(1)} / {dg.goal.targetHours} hrs
+              </span>
             </p>
           </div>
           <div>
@@ -1009,8 +1038,10 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
               Study Spend (7d / Total)
             </p>
             <p className="text-sm font-bold text-slate-900 dark:text-white font-mono-tabular mt-0.5">
-              {formatCurrency(stats.last7MoneySpent, currency)} /{' '}
-              {formatCurrency(stats.totalMoneySpent, currency)}
+              <span key={stats.totalMoneySpent} className="animate-value-bump">
+                {formatCurrency(stats.last7MoneySpent, currency)} /{' '}
+                {formatCurrency(stats.totalMoneySpent, currency)}
+              </span>
             </p>
           </div>
         </div>

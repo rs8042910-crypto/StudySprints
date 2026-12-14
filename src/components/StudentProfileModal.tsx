@@ -48,6 +48,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
     String(profile.physicalTargetMinutes),
   );
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,26 +72,31 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
     const cleanName = name.trim();
     if (!cleanName) {
       setError('Please enter your student name.');
+      setShakeKey((k) => k + 1);
       return;
     }
     const mins = Number(dailyTarget.trim());
     if (!Number.isFinite(mins) || mins < 10 || mins > 720) {
       setError('Daily study target must be between 10 and 720 minutes.');
+      setShakeKey((k) => k + 1);
       return;
     }
     const sleepHrs = Number(sleepTarget.trim());
     if (!Number.isFinite(sleepHrs) || sleepHrs < 4 || sleepHrs > 14) {
       setError('Daily sleep target must be between 4 and 14 hours.');
+      setShakeKey((k) => k + 1);
       return;
     }
     const waterGls = Number(waterTarget.trim());
     if (!Number.isFinite(waterGls) || waterGls < 2 || waterGls > 20) {
       setError('Daily water target must be between 2 and 20 glasses.');
+      setShakeKey((k) => k + 1);
       return;
     }
     const physMins = Number(physicalTarget.trim());
     if (!Number.isFinite(physMins) || physMins < 5 || physMins > 300) {
       setError('Daily physical activity goal must be between 5 and 300 minutes.');
+      setShakeKey((k) => k + 1);
       return;
     }
     onSave({
@@ -115,7 +121,12 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
       aria-modal="true"
       aria-labelledby="profile-modal-title"
     >
-      <div className="w-full sm:max-w-lg ss-card border rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <div
+        key={shakeKey}
+        className={`w-full sm:max-w-lg ss-card border rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto ${
+          shakeKey > 0 ? 'animate-shake' : 'animate-modal-in'
+        }`}
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b ss-card sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
             <div

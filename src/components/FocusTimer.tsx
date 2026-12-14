@@ -241,7 +241,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
                 ? { backgroundColor: 'var(--ss-card)' }
                 : undefined
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md active:scale-95 transition-all whitespace-nowrap shrink-0 ${
               mode === 'pomodoro'
                 ? 'text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -257,7 +257,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
                 ? { backgroundColor: 'var(--ss-card)' }
                 : undefined
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md active:scale-95 transition-all whitespace-nowrap shrink-0 ${
               mode === 'stopwatch'
                 ? 'text-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -278,7 +278,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectPreset(preset)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors font-mono-tabular whitespace-nowrap shrink-0 inline-flex items-center gap-1 ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border active:scale-95 transition-all font-mono-tabular whitespace-nowrap shrink-0 inline-flex items-center gap-1 ${
                     isActive
                       ? 'text-white border-transparent'
                       : 'ss-surface-muted text-slate-700 dark:text-slate-200 hover:opacity-85'
@@ -421,7 +421,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
             type="button"
             onClick={handleReset}
             aria-label="Reset timer"
-            className="min-h-[40px] px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ss-surface-muted border rounded-lg hover:opacity-85 transition-opacity inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ss-surface-muted border rounded-lg hover:opacity-85 active:scale-95 transition-all inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -462,7 +462,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
                 topic: `${activePreset.label} (${loggableMinutes}m)`,
               });
             }}
-            className="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 ss-surface-muted border rounded-lg hover:opacity-85 disabled:opacity-45 disabled:cursor-not-allowed transition-opacity inline-flex items-center gap-1 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 ss-surface-muted border rounded-lg hover:opacity-85 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed transition-all inline-flex items-center gap-1 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
             Save {elapsedSeconds >= 10 && !activePreset.isBreak ? `${loggableMinutes}m` : ''}
@@ -470,7 +470,7 @@ export const FocusTimer: React.FC<FocusTimerProps> = ({
         </div>
 
         {completionNotice && (
-          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 text-center">
+          <p className="animate-data-enter text-xs font-medium text-emerald-700 dark:text-emerald-300 text-center">
             {completionNotice}
           </p>
         )}

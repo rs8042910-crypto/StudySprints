@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
+  CheckCircle2,
   Clock,
   GraduationCap,
   HeartPulse,
@@ -156,6 +157,12 @@ export default function App() {
   const [wellnessLogs, setWellnessLogs] = useState<DailyWellnessEntry[]>(() =>
     loadWellnessLogs(),
   );
+  const [lastSavedSessionId, setLastSavedSessionId] = useState<string | null>(
+    null,
+  );
+  const [lastAddedExamId, setLastAddedExamId] = useState<string | null>(null);
+  const [goalUpdatePulse, setGoalUpdatePulse] = useState(0);
+  const [profileUpdatePulse, setProfileUpdatePulse] = useState(0);
 
   useEffect(() => {
     applyThemeToDocument(themeId);
@@ -190,6 +197,18 @@ export default function App() {
     const id = window.setTimeout(() => setToastMessage(null), 2800);
     return () => window.clearTimeout(id);
   }, [toastMessage]);
+
+  useEffect(() => {
+    if (!lastSavedSessionId) return;
+    const id = window.setTimeout(() => setLastSavedSessionId(null), 1800);
+    return () => window.clearTimeout(id);
+  }, [lastSavedSessionId]);
+
+  useEffect(() => {
+    if (!lastAddedExamId) return;
+    const id = window.setTimeout(() => setLastAddedExamId(null), 1800);
+    return () => window.clearTimeout(id);
+  }, [lastAddedExamId]);
 
   const stats = useMemo(
     () =>
@@ -294,6 +313,7 @@ export default function App() {
             : item,
         ),
       );
+      setLastSavedSessionId(data.id);
       setToastMessage(`Updated ${data.subject} (${data.minutes}m${spendSuffix})`);
     } else {
       const created: StudySession = {
@@ -309,6 +329,7 @@ export default function App() {
         updatedAt: now,
       };
       setSessions((prev) => [created, ...prev]);
+      setLastSavedSessionId(created.id);
       setToastMessage(`Logged ${data.subject} (${data.minutes}m${spendSuffix})`);
     }
   };
@@ -320,11 +341,13 @@ export default function App() {
 
   const handleUpdateGoal = (newGoal: number) => {
     setWeeklyGoalHours(newGoal);
+    setGoalUpdatePulse((p) => p + 1);
     setToastMessage(`Weekly goal updated to ${newGoal} hrs`);
   };
 
   const handleUpdateDatedGoal = (nextGoal: DatedStudyGoal) => {
     setDatedGoal(nextGoal);
+    setGoalUpdatePulse((p) => p + 1);
     setToastMessage(`Updated goal: ${nextGoal.title} (${nextGoal.targetHours}h)`);
   };
 
@@ -375,6 +398,7 @@ export default function App() {
       ...exam,
     };
     setExams((prev) => [...prev, created]);
+    setLastAddedExamId(created.id);
     setToastMessage(`Added ${exam.subject} exam countdown`);
   };
 
@@ -421,6 +445,7 @@ export default function App() {
 
   const handleSaveProfile = (nextProfile: StudentProfile) => {
     setProfile(nextProfile);
+    setProfileUpdatePulse((p) => p + 1);
     setToastMessage(`Updated student profile for ${nextProfile.name}`);
   };
 
@@ -739,7 +764,14 @@ export default function App() {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                        {profile.name}
+                        <span
+                          key={profileUpdatePulse}
+                          className={
+                            profileUpdatePulse > 0 ? 'animate-value-bump' : undefined
+                          }
+                        >
+                          {profile.name}
+                        </span>
                       </h2>
                       <span className="text-xs text-slate-400" aria-hidden="true">
                         ·
@@ -830,8 +862,10 @@ export default function App() {
                             Today’s Study
                           </p>
                           <p className="text-xs font-bold font-mono-tabular text-slate-900 dark:text-white whitespace-nowrap">
-                            {formatMinutesToDuration(todayMinutes)} /{' '}
-                            {profile.dailyTargetMinutes}m
+                            <span key={todayMinutes} className="animate-value-bump">
+                              {formatMinutesToDuration(todayMinutes)} /{' '}
+                              {profile.dailyTargetMinutes}m
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -875,6 +909,7 @@ export default function App() {
                 bestStreakDays={bestStreakDays}
                 dailyTargetMinutes={profile.dailyTargetMinutes}
                 currency={profile.currency}
+                goalUpdatePulse={goalUpdatePulse}
                 onUpdateGoal={handleUpdateGoal}
                 onUpdateDatedGoal={handleUpdateDatedGoal}
                 onQuickLogSubject={(subj) => openNewSession(subj)}
@@ -907,6 +942,7 @@ export default function App() {
               <SessionHistory
                 sessions={sessions}
                 currency={profile.currency}
+                highlightSessionId={lastSavedSessionId}
                 onEdit={openEditSession}
                 onDelete={handleDeleteSession}
                 onAddFirst={() => openNewSession()}
@@ -927,6 +963,7 @@ export default function App() {
                 <ExamCountdowns
                   exams={exams}
                   subjects={stats.subjectBreakdown}
+                  highlightExamId={lastAddedExamId}
                   onAddExam={handleAddExam}
                   onDeleteExam={handleDeleteExam}
                 />
@@ -976,6 +1013,7 @@ export default function App() {
                 <ExamCountdowns
                   exams={exams}
                   subjects={stats.subjectBreakdown}
+                  highlightExamId={lastAddedExamId}
                   onAddExam={handleAddExam}
                   onDeleteExam={handleDeleteExam}
                 />
@@ -987,6 +1025,7 @@ export default function App() {
             <SessionHistory
               sessions={sessions}
               currency={profile.currency}
+              highlightSessionId={lastSavedSessionId}
               onEdit={openEditSession}
               onDelete={handleDeleteSession}
               onAddFirst={() => openNewSession()}
@@ -1128,11 +1167,13 @@ export default function App() {
       {/* Non-blocking Toast Feedback */}
       {toastMessage && (
         <div
+          key={toastMessage}
           role="status"
           aria-live="polite"
-          className="fixed bottom-16 lg:bottom-6 right-4 z-50 px-4 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium rounded-xl shadow-lg"
+          className="animate-toast-in fixed bottom-16 lg:bottom-6 right-4 z-50 px-4 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium rounded-xl shadow-lg inline-flex items-center gap-2"
         >
-          {toastMessage}
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
+          <span>{toastMessage}</span>
         </div>
       )}
 

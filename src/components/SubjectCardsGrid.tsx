@@ -155,8 +155,13 @@ export const SubjectCardsGrid: React.FC<SubjectCardsGridProps> = ({
                     onClick={() => onFilterSubject?.(sub.subject)}
                     className="font-mono-tabular font-semibold text-slate-900 dark:text-slate-100 hover:underline"
                   >
-                    {formatMinutesToDuration(sub.last7Minutes)} /{' '}
-                    {formatMinutesToDuration(sub.totalMinutes)}
+                    <span
+                      key={`${sub.sessionCount}-${sub.totalMinutes}-${sub.totalMoneySpent}`}
+                      className="animate-value-bump"
+                    >
+                      {formatMinutesToDuration(sub.last7Minutes)} /{' '}
+                      {formatMinutesToDuration(sub.totalMinutes)}
+                    </span>
                   </button>
                 </div>
 

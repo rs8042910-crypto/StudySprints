@@ -56,6 +56,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const [spendCategory, setSpendCategory] = useState('');
   const [confidence, setConfidence] = useState<ConfidenceLevel>(3);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [shakeKey, setShakeKey] = useState(0);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -141,6 +142,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setShakeKey((k) => k + 1);
       return;
     }
 
@@ -167,7 +169,12 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       aria-modal="true"
       aria-labelledby="session-modal-title"
     >
-      <div className="w-full sm:max-w-lg ss-card border rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <div
+        key={shakeKey}
+        className={`w-full sm:max-w-lg ss-card border rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto ${
+          shakeKey > 0 ? 'animate-shake' : 'animate-modal-in'
+        }`}
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b ss-card sticky top-0 z-10">
           <h2
             id="session-modal-title"
@@ -309,9 +316,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                           }
                         : undefined
                     }
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-all active:scale-95 whitespace-nowrap shrink-0 ${
                       active
-                        ? 'text-white'
+                        ? 'text-white scale-[1.02]'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                     }`}
                   >
@@ -394,7 +401,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                         setErrors((prev) => ({ ...prev, moneySpent: '' }));
                       }
                     }}
-                    className="px-2 py-0.5 text-[11px] font-mono-tabular font-medium rounded-md border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    className="px-2 py-0.5 text-[11px] font-mono-tabular font-medium rounded-md border bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-all"
                   >
                     +{currency}
                     {amt}
@@ -453,7 +460,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Confidence rating <span className="text-red-500">*</span>
               </span>
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
+              <span
+                key={confidence}
+                className="text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums animate-value-bump"
+              >
                 {confidence}/5 — {CONFIDENCE_LABELS[confidence]}
               </span>
             </div>
@@ -473,9 +483,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                           }
                         : undefined
                     }
-                    className={`min-h-[44px] rounded-lg border text-sm font-semibold tabular-nums transition-colors ${
+                    className={`min-h-[44px] rounded-lg border text-sm font-semibold tabular-nums transition-all active:scale-95 ${
                       selected
-                        ? 'text-white'
+                        ? 'text-white scale-[1.02]'
                         : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
